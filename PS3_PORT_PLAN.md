@@ -16,7 +16,7 @@ Target: PS3 homebrew for HEN, using an open-source PS3 toolchain such as PSL1GHT
 
 Required native subsystems:
 - Main loop and frame pacing.
-- RSX graphics initialization and rendering.
+- RSX graphics initialization and rendering (initial untextured mesh backend source now exists under native/platform/ps3/; still needs a real PS3DEV compile and hardware validation).
 - DualShock 3 input mapping.
 - Audio playback and mixing.
 - File I/O from the installed game data directory.
@@ -52,7 +52,16 @@ Implement and validate in this order:
 
 The web prototype's current handling must not be labelled realistic vehicle physics until the native simulation is implemented and tested.
 
-## 5. Build and package gates
+## 5. Current RSX backend status
+
+An initial rsxkit v0.1 / PSL1GHT backend now exists:
+- native/platform/ps3/rsxkit_mesh_backend.c/.h
+- native/platform/ps3/Makefile
+- native/platform/ps3/RSX_BACKEND.md
+
+It maps an RSX-visible vertex buffer, submits triangle lists, applies a supplied view-projection matrix, and enables depth testing/writes. It is currently untextured and does not clip triangles crossing the near plane. The Makefile compiles only the backend object; it does not produce a game ELF, SELF, or PKG. No PS3 toolchain is present in portable CI, so the backend is not yet compile-verified.
+
+## 6. Build and package gates
 
 A PKG build is allowed only after:
 - The native source compiles with the selected PS3 toolchain.
