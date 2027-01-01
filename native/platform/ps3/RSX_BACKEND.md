@@ -1,0 +1,24 @@
+# Native PS3 RSX mesh backend
+
+This is the first concrete graphics backend for the native port. It targets
+PSL1GHT plus the public rsxkit v0.1 API (MIT):
+https://github.com/ricowp81/rsxkit
+
+## Implemented
+- Allocates and maps a 1 MB-aligned vertex buffer visible to the RSX.
+- Begins/ends double-buffered RSX frames and clears colour/depth.
+- Transforms XYZ positions using a caller-supplied column-major view-projection matrix.
+- Expands indexed triangles into rsxkit's triangle stream and submits them with depth testing/writes and vertex colour.
+
+## Limits
+- Untextured: SRM1 UVs and normals are not yet used by a material shader.
+- The caller supplies the view-projection matrix.
+- A triangle with a vertex behind the camera is rejected rather than clipped.
+- No scene manager, texture upload, lighting shader, audio, or full game loop.
+- Not yet compiled with PS3DEV/PSL1GHT or tested on PS3 hardware. Portable CI does not validate this backend.
+
+## Build
+Install matching PS3DEV/PSL1GHT and build upstream rsxkit v0.1 first.
+Compile this source with include paths for native/ and rsxkit/include, then
+link librsxkit.a before -lrsx -lgcm_sys -lio -lsysutil -lrt -llv2 -lm.
+Pin the upstream rsxkit revision for reproducible release builds.
