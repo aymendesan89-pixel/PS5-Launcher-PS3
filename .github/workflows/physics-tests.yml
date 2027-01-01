@@ -62,3 +62,12 @@ jobs:
             -lm -o camera_test
       - name: Run chase camera tests
         run: ./camera_test
+
+      - name: Build vehicle collision tests
+        run: |
+          cc -std=c99 -O2 -Wall -Wextra -Werror \
+            native/collision/vehicle_collision.c \
+            native/collision/tests/test_vehicle_collision.c \
+            -lm -o collision_test
+      - name: Run vehicle collision tests
+        run: ./collision_test
