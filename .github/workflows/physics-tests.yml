@@ -123,3 +123,13 @@ jobs:
             -lm -o srm1_loader_test
       - name: Run SRM1 native loader tests
         run: ./srm1_loader_test
+
+      - name: Build mesh renderer submission tests
+        run: |
+          cc -std=c99 -O2 -Wall -Wextra -Werror \
+            native/assets/srm1_loader.c \
+            native/render/mesh_renderer.c \
+            native/render/tests/test_mesh_renderer.c \
+            -lm -o mesh_renderer_test
+      - name: Run mesh renderer submission tests
+        run: ./mesh_renderer_test
