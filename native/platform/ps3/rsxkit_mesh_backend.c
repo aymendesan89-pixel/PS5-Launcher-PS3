@@ -29,6 +29,9 @@ int ps3_rsxkit_backend_init(Ps3RsxkitBackend *b,uint32_t w,uint32_t h,uint32_t t
     b->mapped_memory=memalign(ALIGNMENT,(size_t)bytes);
     if(!b->mapped_memory){rsxkit_shutdown();return -4;}
     b->memory_bytes=(uint32_t)bytes;
+    b->vertex_capacity=triangles*3u;
+    b->position_scratch=(float *)malloc((size_t)b->vertex_capacity*3u*sizeof(float));
+    if(!b->position_scratch){free(b->position_scratch);free(b->mapped_memory);rsxkit_shutdown();memset(b,0,sizeof(*b));return -6;}
     if(rsxkit_map_main(b->mapped_memory,b->memory_bytes,&b->rsx_offset)!=RSXKIT_OK){
         free(b->mapped_memory);rsxkit_shutdown();memset(b,0,sizeof(*b));return -5;
     }
@@ -85,5 +88,32 @@ void ps3_rsxkit_backend_end(Ps3RsxkitBackend *b)
 void ps3_rsxkit_backend_shutdown(Ps3RsxkitBackend *b)
 {
     if(!b||!b->initialized)return;
-    rsxkit_finish();rsxkit_unmap_main(b->mapped_memory);free(b->mapped_memory);rsxkit_shutdown();memset(b,0,sizeof(*b));
+    rsxkit_finish();rsxkit_unmap_main(b->mapped_memory);free(b->mapped_memory);free(b->position_scratch);rsxkit_shutdown();memset(b,0,sizeof(*b));
+}
+
+static int mesh_begin_callback(void *user,uint32_t clear_rgb)
+{return ps3_rsxkit_backend_begin((Ps3RsxkitBackend *)user,clear_rgb);}
+static int mesh_draw_callback(void *user,const RenderMeshVertex *vertices,
+ uint32_t vertex_count,const uint32_t *indices,uint32_t index_count)
+{
+    Ps3RsxkitBackend *b=(Ps3RsxkitBackend *)user;
+    uint32_t i;
+    if(!b||!b->initialized||!vertices||vertex_count>b->vertex_capacity)return -1;
+    for(i=0;i<vertex_count;i++){
+        b->position_scratch[i*3u]=vertices[i].position[0];
+        b->position_scratch[i*3u+1u]=vertices[i].position[1];
+        b->position_scratch[i*3u+2u]=vertices[i].position[2];
+    }
+    return ps3_rsxkit_backend_draw_indexed(b,b->position_scratch,indices,
+                                            vertex_count,index_count,0xFFFFFFFFu);
+}
+static int mesh_end_callback(void *user)
+{ps3_rsxkit_backend_end((Ps3RsxkitBackend *)user);return 0;}
+MeshRenderBackend ps3_rsxkit_mesh_render_callbacks(void)
+{
+    MeshRenderBackend callbacks;
+    callbacks.begin_frame=mesh_begin_callback;
+    callbacks.draw_indexed=mesh_draw_callback;
+    callbacks.end_frame=mesh_end_callback;
+    return callbacks;
 }
