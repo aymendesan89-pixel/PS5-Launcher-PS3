@@ -9,6 +9,7 @@ https://github.com/ricowp81/rsxkit
 - Begins/ends double-buffered RSX frames and clears colour/depth.
 - Transforms XYZ positions using a caller-supplied column-major view-projection matrix.
 - Expands indexed triangles into rsxkit's triangle stream and submits them with depth testing/writes and vertex colour.
+- Exposes a `MeshRenderBackend` callback adapter, so the portable SRM1 mesh submission layer can feed the PS3 backend. The adapter currently renders meshes in solid white; per-material colour and texture binding are next.
 - Uses a per-frame vertex-buffer cursor so later mesh submissions do not overwrite vertices still referenced by earlier queued RSX draws.
 
 ## Limits
