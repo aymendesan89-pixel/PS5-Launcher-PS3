@@ -10,7 +10,7 @@ The supplied project is a browser game using Three.js and GLB assets. A browser 
 
 - [x] Portable vehicle-physics core in C, with fixed-step update and unit tests.
 - [x] Platform-neutral game-input and vehicle-controller layers.
-- [x] GitHub Actions workflow for the portable physics and input/controller tests.
+- [x] GitHub Actions workflow for portable physics, gameplay, collision, damage, camera, and runtime tests.\n- [x] Initial host-side GLB 2.0 to SRM1 triangle-mesh converter with automated test.
 - [x] Initial PSL1GHT DualShock adapter source under `native/platform/ps3/`, using the documented `io/pad.h` API.
 - [x] Adapter mapping for left-stick steering, R2 throttle, L2 brake, Cross handbrake, Start pause, and Triangle camera.
 
