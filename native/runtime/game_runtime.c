@@ -20,7 +20,8 @@ int game_runtime_step(const GameRuntimeConfig *cfg, GameRuntimeState *s,
     if (out) memset(out, 0, sizeof(*out));
     if (!cfg || !s || !game || dt <= 0.0f || obstacle_count < 0 ||
         (obstacle_count > 0 && !obstacles)) return 0;
-    if (game->pause_pressed) s->paused = !s->paused;
+    if (game->pause_pressed && !s->pause_was_pressed) s->paused = !s->paused;
+    s->pause_was_pressed = game->pause_pressed ? 1 : 0;
     if (!s->paused) {
         vehicle_controller_update(game, &input);
         found = vehicle_world_step_full(&cfg->vehicle, &input, &s->vehicle,
