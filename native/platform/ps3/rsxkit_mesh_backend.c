@@ -40,10 +40,18 @@ int ps3_rsxkit_backend_init(Ps3RsxkitBackend *b,uint32_t w,uint32_t h,uint32_t t
     }
     b->width=w;b->height=h;b->max_triangles_per_frame=triangles;
     b->view_projection[0]=b->view_projection[5]=b->view_projection[10]=b->view_projection[15]=1.0f;
+    b->material.base_color[0]=b->material.base_color[1]=b->material.base_color[2]=b->material.base_color[3]=1.0f;
+    b->material.emissive[0]=b->material.emissive[1]=b->material.emissive[2]=0.0f;
+    b->material.metallic=0.0f;b->material.roughness=0.7f;b->material.opacity=1.0f;
+    b->light.ambient[0]=b->light.ambient[1]=b->light.ambient[2]=0.22f;
+    b->light.direction[0]=0.3f;b->light.direction[1]=-1.0f;b->light.direction[2]=-0.25f;
+    b->light.color[0]=b->light.color[1]=b->light.color[2]=1.0f;b->light.intensity=0.9f;
     b->initialized=1;return 0;
 }
 void ps3_rsxkit_backend_set_view_projection(Ps3RsxkitBackend *b,const float m[16])
 {if(b&&b->initialized&&m)memcpy(b->view_projection,m,sizeof(b->view_projection));}
+int ps3_rsxkit_backend_set_material(Ps3RsxkitBackend *b,const GameMaterial *m,const GameDirectionalLight *l)
+{if(!b||!b->initialized||!game_material_valid(m)||!l)return -1;b->material=*m;b->light=*l;return 0;}
 int ps3_rsxkit_backend_begin(Ps3RsxkitBackend *b,uint32_t clear_rgb)
 {
     if(!b||!b->initialized)return -1;
@@ -100,15 +108,18 @@ static int mesh_draw_callback(void *user,const RenderMeshVertex *vertices,
  uint32_t vertex_count,const uint32_t *indices,uint32_t index_count)
 {
     Ps3RsxkitBackend *b=(Ps3RsxkitBackend *)user;
-    uint32_t i;
+    uint32_t i;float normal[3]={0,0,0},rgb[3];uint32_t rgba;
     if(!b||!b->initialized||!vertices||vertex_count>b->vertex_capacity)return -1;
     for(i=0;i<vertex_count;i++){
+        normal[0]+=vertices[i].normal[0];normal[1]+=vertices[i].normal[1];normal[2]+=vertices[i].normal[2];
         b->position_scratch[i*3u]=vertices[i].position[0];
         b->position_scratch[i*3u+1u]=vertices[i].position[1];
         b->position_scratch[i*3u+2u]=vertices[i].position[2];
     }
+    if(!game_material_shade(&b->material,&b->light,normal,rgb))return -2;
+    rgba=((uint32_t)(rgb[0]*255.0f)<<24)|((uint32_t)(rgb[1]*255.0f)<<16)|((uint32_t)(rgb[2]*255.0f)<<8)|255u;
     return ps3_rsxkit_backend_draw_indexed(b,b->position_scratch,indices,
-                                            vertex_count,index_count,0xFFFFFFFFu);
+                                            vertex_count,index_count,rgba);
 }
 static int mesh_end_callback(void *user)
 {ps3_rsxkit_backend_end((Ps3RsxkitBackend *)user);return 0;}
