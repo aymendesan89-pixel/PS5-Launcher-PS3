@@ -142,3 +142,13 @@ jobs:
             -lm -o transform3d_test
       - name: Run 3D transform tests
         run: ./transform3d_test
+
+      - name: Build frustum culling tests
+        run: |
+          cc -std=c99 -O2 -Wall -Wextra -Werror \
+            native/render/transform3d.c \
+            native/render/frustum.c \
+            native/render/tests/test_frustum.c \
+            -lm -o frustum_test
+      - name: Run frustum culling tests
+        run: ./frustum_test
