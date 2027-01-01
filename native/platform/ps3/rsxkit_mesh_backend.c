@@ -1,0 +1,86 @@
+/* SPDX-License-Identifier: MIT
+ * Initial native PS3 RSX mesh submission using the public rsxkit v0.1 API.
+ * Positions use a caller-supplied column-major view-projection matrix.
+ */
+#include "rsxkit_mesh_backend.h"
+#include <math.h>
+#include <malloc.h>
+#include <string.h>
+#include <rsxkit/rsxkit.h>
+#define ALIGNMENT (1u << 20)
+#define VERTEX_BYTES ((uint32_t)sizeof(rsxkit_vertex))
+
+static void transform_point(const float m[16], const float p[3], float o[4])
+{
+    o[0]=m[0]*p[0]+m[4]*p[1]+m[8]*p[2]+m[12];
+    o[1]=m[1]*p[0]+m[5]*p[1]+m[9]*p[2]+m[13];
+    o[2]=m[2]*p[0]+m[6]*p[1]+m[10]*p[2]+m[14];
+    o[3]=m[3]*p[0]+m[7]*p[1]+m[11]*p[2]+m[15];
+}
+int ps3_rsxkit_backend_init(Ps3RsxkitBackend *b,uint32_t w,uint32_t h,uint32_t triangles)
+{
+    uint64_t bytes;
+    if(!b||!w||!h||!triangles)return -1;
+    memset(b,0,sizeof(*b));
+    bytes=(uint64_t)triangles*3u*VERTEX_BYTES;
+    bytes=(bytes+ALIGNMENT-1u)&~((uint64_t)ALIGNMENT-1u);
+    if(bytes>0xFFFFFFFFu)return -2;
+    b->mapped_memory=memalign(ALIGNMENT,(size_t)bytes);
+    if(!b->mapped_memory)return -3;
+    b->memory_bytes=(uint32_t)bytes;
+    if(rsxkit_map_main(b->mapped_memory,b->memory_bytes,&b->rsx_offset)!=RSXKIT_OK){
+        free(b->mapped_memory);memset(b,0,sizeof(*b));return -4;
+    }
+    b->width=w;b->height=h;b->max_triangles_per_frame=triangles;
+    b->view_projection[0]=b->view_projection[5]=b->view_projection[10]=b->view_projection[15]=1.0f;
+    b->initialized=1;return 0;
+}
+void ps3_rsxkit_backend_set_view_projection(Ps3RsxkitBackend *b,const float m[16])
+{if(b&&b->initialized&&m)memcpy(b->view_projection,m,sizeof(b->view_projection));}
+int ps3_rsxkit_backend_begin(Ps3RsxkitBackend *b,uint32_t clear_rgb)
+{
+    if(!b||!b->initialized)return -1;
+    rsxkit_frame_begin(clear_rgb);
+    rsxkit_bind_frame((float)b->width,(float)b->height);
+    rsxkit_clear(RSXKIT_CLEAR_COLOR|RSXKIT_CLEAR_DEPTH,clear_rgb,1.0f,NULL);
+    return 0;
+}
+int ps3_rsxkit_backend_draw_indexed(Ps3RsxkitBackend *b,const float *positions,
+ const uint32_t *indices,uint32_t vertex_count,uint32_t index_count,uint32_t rgba)
+{
+    rsxkit_vertex *dst;rsxkit_draw draw;uint32_t i,capacity;
+    if(!b||!b->initialized||!positions||!indices)return -1;
+    if(!index_count||index_count%3u)return -2;
+    if((uint64_t)index_count/3u>b->max_triangles_per_frame)return -3;
+    capacity=b->memory_bytes/VERTEX_BYTES;if(index_count>capacity)return -3;
+    dst=(rsxkit_vertex *)b->mapped_memory;
+    for(i=0;i<index_count;i++){
+        uint32_t index=indices[i];float clip[4],iw,nx,ny,nz;
+        if(index>=vertex_count)return -4;
+        transform_point(b->view_projection,&positions[index*3u],clip);
+        if(!isfinite(clip[0])||!isfinite(clip[1])||!isfinite(clip[2])||
+           !isfinite(clip[3])||clip[3]<=0.000001f)return -5;
+        iw=1.0f/clip[3];nx=clip[0]*iw;ny=clip[1]*iw;nz=clip[2]*iw;
+        dst[i].pos[0]=(nx*0.5f+0.5f)*(float)b->width*clip[3];
+        dst[i].pos[1]=(0.5f-ny*0.5f)*(float)b->height*clip[3];
+        dst[i].pos[2]=(nz*0.5f+0.5f)*clip[3];dst[i].pos[3]=clip[3];
+        dst[i].st[0]=dst[i].st[1]=0.0f;
+        dst[i].rgba[0]=(uint8_t)(rgba>>24);dst[i].rgba[1]=(uint8_t)(rgba>>16);
+        dst[i].rgba[2]=(uint8_t)(rgba>>8);dst[i].rgba[3]=(uint8_t)rgba;dst[i].pad=0;
+    }
+    __sync_synchronize();
+    rsxkit_vertices(b->rsx_offset,RSXKIT_MEM_MAIN);
+    memset(&draw,0,sizeof(draw));draw.blend=RSXKIT_BLEND_OFF;
+    draw.cull=RSXKIT_CULL_BACK;draw.depth=RSXKIT_DEPTH_TEST|RSXKIT_DEPTH_WRITE;
+    draw.scissor[0]=draw.scissor[1]=0.0f;
+    draw.scissor[2]=(float)b->width;draw.scissor[3]=(float)b->height;
+    for(i=0;i<4;i++)draw.k[RSXKIT_K_ONE][1][i]=1.0f;
+    rsxkit_draw_triangles(&draw,0,index_count);return 0;
+}
+void ps3_rsxkit_backend_end(Ps3RsxkitBackend *b)
+{if(b&&b->initialized)rsxkit_frame_end();}
+void ps3_rsxkit_backend_shutdown(Ps3RsxkitBackend *b)
+{
+    if(!b||!b->initialized)return;
+    rsxkit_finish();rsxkit_unmap_main(b->mapped_memory);free(b->mapped_memory);memset(b,0,sizeof(*b));
+}
