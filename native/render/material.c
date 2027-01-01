@@ -1,0 +1,5 @@
+#include "material.h"
+#include <math.h>
+static int inrange(float v,float a,float b){return isfinite(v)&&v>=a&&v<=b;}
+int game_material_valid(const GameMaterial *m){int i;if(!m)return 0;for(i=0;i<4;i++)if(!inrange(m->base_color[i],0,1))return 0;for(i=0;i<3;i++)if(!inrange(m->emissive[i],0,1))return 0;return inrange(m->metallic,0,1)&&inrange(m->roughness,0.04f,1)&&inrange(m->opacity,0,1);}
+int game_material_shade(const GameMaterial *m,const GameDirectionalLight *l,const float n[3],float out[3]){float ll,nn,d;int i;if(!game_material_valid(m)||!l||!n||!out||!isfinite(l->intensity)||l->intensity<0)return 0;ll=l->direction[0]*l->direction[0]+l->direction[1]*l->direction[1]+l->direction[2]*l->direction[2];nn=n[0]*n[0]+n[1]*n[1]+n[2]*n[2];if(!isfinite(ll)||!isfinite(nn)||ll<1e-12f||nn<1e-12f)return 0;d=-(n[0]*l->direction[0]+n[1]*l->direction[1]+n[2]*l->direction[2])/sqrtf(ll*nn);if(d<0)d=0;for(i=0;i<3;i++){float v;if(!isfinite(l->ambient[i])||!isfinite(l->color[i])||!isfinite(n[i])||l->ambient[i]<0||l->color[i]<0)return 0;v=m->base_color[i]*(l->ambient[i]+d*l->color[i]*l->intensity*(1.0f-0.5f*m->metallic))+m->emissive[i];out[i]=v<0?0:(v>1?1:v);}return 1;}
