@@ -17,7 +17,10 @@ int frustum3_from_view_projection(Frustum3 *o,const Mat4 *m){
     p[4]=(Plane3){m->m[3]+m->m[2],m->m[7]+m->m[6],m->m[11]+m->m[10],m->m[15]+m->m[14]};
     p[5]=(Plane3){m->m[3]-m->m[2],m->m[7]-m->m[6],m->m[11]-m->m[10],m->m[15]-m->m[14]};
     for(i=0;i<6;i++)if(!normalize_plane(&p[i]))return 0;
-    for(i=0;i<6;i++)o->planes[i]=p[i];return 1;
+    for (i = 0; i < 6; ++i) {
+        o->planes[i] = p[i];
+    }
+    return 1;
 }
 int frustum3_intersects_aabb(const Frustum3 *f,const Aabb3 *b){
     int i;if(!f||!b||b->min.x>b->max.x||b->min.y>b->max.y||b->min.z>b->max.z)return 0;
