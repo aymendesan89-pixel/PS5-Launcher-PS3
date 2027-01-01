@@ -41,6 +41,7 @@ int ps3_rsxkit_backend_begin(Ps3RsxkitBackend *b,uint32_t clear_rgb)
 {
     if(!b||!b->initialized)return -1;
     rsxkit_frame_begin(clear_rgb);
+    b->vertex_cursor = 0;
     rsxkit_bind_frame((float)b->width,(float)b->height);
     rsxkit_clear(RSXKIT_CLEAR_COLOR|RSXKIT_CLEAR_DEPTH,clear_rgb,1.0f,NULL);
     return 0;
@@ -52,8 +53,8 @@ int ps3_rsxkit_backend_draw_indexed(Ps3RsxkitBackend *b,const float *positions,
     if(!b||!b->initialized||!positions||!indices)return -1;
     if(!index_count||index_count%3u)return -2;
     if((uint64_t)index_count/3u>b->max_triangles_per_frame)return -3;
-    capacity=b->memory_bytes/VERTEX_BYTES;if(index_count>capacity)return -3;
-    dst=(rsxkit_vertex *)b->mapped_memory;
+    capacity=b->memory_bytes/VERTEX_BYTES;if(index_count>capacity-b->vertex_cursor)return -3;
+    dst=(rsxkit_vertex *)b->mapped_memory+b->vertex_cursor;
     for(i=0;i<index_count;i++){
         uint32_t index=indices[i];float clip[4],iw,nx,ny,nz;
         if(index>=vertex_count)return -4;
@@ -69,7 +70,8 @@ int ps3_rsxkit_backend_draw_indexed(Ps3RsxkitBackend *b,const float *positions,
         dst[i].rgba[2]=(uint8_t)(rgba>>8);dst[i].rgba[3]=(uint8_t)rgba;dst[i].pad=0;
     }
     __sync_synchronize();
-    rsxkit_vertices(b->rsx_offset,RSXKIT_MEM_MAIN);
+    rsxkit_vertices(b->rsx_offset+b->vertex_cursor*VERTEX_BYTES,RSXKIT_MEM_MAIN);
+    b->vertex_cursor+=index_count;
     memset(&draw,0,sizeof(draw));draw.blend=RSXKIT_BLEND_OFF;
     draw.cull=RSXKIT_CULL_BACK;draw.depth=RSXKIT_DEPTH_TEST|RSXKIT_DEPTH_WRITE;
     draw.scissor[0]=draw.scissor[1]=0.0f;
