@@ -133,3 +133,12 @@ jobs:
             -lm -o mesh_renderer_test
       - name: Run mesh renderer submission tests
         run: ./mesh_renderer_test
+
+      - name: Build 3D transform tests
+        run: |
+          cc -std=c99 -O2 -Wall -Wextra -Werror \
+            native/render/transform3d.c \
+            native/render/tests/test_transform3d.c \
+            -lm -o transform3d_test
+      - name: Run 3D transform tests
+        run: ./transform3d_test
