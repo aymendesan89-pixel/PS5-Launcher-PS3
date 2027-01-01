@@ -1,0 +1,26 @@
+name: Native physics tests
+
+on:
+  push:
+    paths:
+      - "native/physics/**"
+      - ".github/workflows/physics-tests.yml"
+  pull_request:
+    paths:
+      - "native/physics/**"
+      - ".github/workflows/physics-tests.yml"
+  workflow_dispatch:
+
+jobs:
+  physics:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build portable physics tests
+        run: |
+          cc -std=c99 -O2 -Wall -Wextra -Werror \
+            native/physics/vehicle_physics.c \
+            native/physics/tests/test_vehicle_physics.c \
+            -lm -o physics_test
+      - name: Run physics tests
+        run: ./physics_test
