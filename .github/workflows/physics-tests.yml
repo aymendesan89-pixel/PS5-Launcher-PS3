@@ -42,3 +42,14 @@ jobs:
             -lm -o track_test
       - name: Run track sampling tests
         run: ./track_test
+
+      - name: Build vehicle/world integration tests
+        run: |
+          cc -std=c99 -O2 -Wall -Wextra -Werror \
+            native/physics/vehicle_physics.c \
+            native/world/track.c \
+            native/gameplay/vehicle_world.c \
+            native/gameplay/tests/test_vehicle_world.c \
+            -lm -o vehicle_world_test
+      - name: Run vehicle/world integration tests
+        run: ./vehicle_world_test
