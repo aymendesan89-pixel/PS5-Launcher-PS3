@@ -20,6 +20,7 @@ typedef struct {
     ChaseCameraState camera;
     float elapsed_seconds;
     int paused;
+    int pause_was_pressed;
 } GameRuntimeState;
 typedef struct {
     int track_found;
