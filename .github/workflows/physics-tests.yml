@@ -111,3 +111,6 @@ jobs:
             -lm -o game_runtime_test
       - name: Run unified game runtime tests
         run: ./game_runtime_test
+
+      - name: Test GLB to SRM1 asset converter
+        run: python3 -m unittest tools.test_glb_to_srm -v
