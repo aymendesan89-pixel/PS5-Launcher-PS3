@@ -32,6 +32,9 @@ int ps3_rsxkit_backend_init(Ps3RsxkitBackend *b,uint32_t w,uint32_t h,uint32_t t
     b->vertex_capacity=triangles*3u;
     b->position_scratch=(float *)malloc((size_t)b->vertex_capacity*3u*sizeof(float));
     if(!b->position_scratch){free(b->mapped_memory);rsxkit_shutdown();memset(b,0,sizeof(*b));return -5;}
+    b->mesh_vertices=(RenderMeshVertex *)malloc((size_t)b->vertex_capacity*sizeof(RenderMeshVertex));
+    b->mesh_indices=(uint32_t *)malloc((size_t)b->vertex_capacity*sizeof(uint32_t));
+    if(!b->mesh_vertices||!b->mesh_indices){free(b->mesh_vertices);free(b->mesh_indices);free(b->mesh_vertices);free(b->mesh_indices);free(b->position_scratch);free(b->mapped_memory);rsxkit_shutdown();memset(b,0,sizeof(*b));return -7;}
     if(rsxkit_map_main(b->mapped_memory,b->memory_bytes,&b->rsx_offset)!=RSXKIT_OK){
         free(b->position_scratch);free(b->mapped_memory);rsxkit_shutdown();memset(b,0,sizeof(*b));return -6;
     }
@@ -88,7 +91,7 @@ void ps3_rsxkit_backend_end(Ps3RsxkitBackend *b)
 void ps3_rsxkit_backend_shutdown(Ps3RsxkitBackend *b)
 {
     if(!b||!b->initialized)return;
-    rsxkit_finish();rsxkit_unmap_main(b->mapped_memory);free(b->mapped_memory);free(b->position_scratch);rsxkit_shutdown();memset(b,0,sizeof(*b));
+    rsxkit_finish();rsxkit_unmap_main(b->mapped_memory);free(b->mapped_memory);free(b->position_scratch);free(b->mesh_vertices);free(b->mesh_indices);rsxkit_shutdown();memset(b,0,sizeof(*b));
 }
 
 static int mesh_begin_callback(void *user,uint32_t clear_rgb)
@@ -116,4 +119,19 @@ MeshRenderBackend ps3_rsxkit_mesh_render_callbacks(void)
     callbacks.draw_indexed=mesh_draw_callback;
     callbacks.end_frame=mesh_end_callback;
     return callbacks;
+}
+
+int ps3_rsxkit_backend_submit_srm1(Ps3RsxkitBackend *b,const void *bytes,
+                                    uint32_t byte_count,uint32_t clear_rgb)
+{
+    MeshRenderBackend callbacks;
+    int result;
+    if(!b||!b->initialized||!bytes)return -1;
+    callbacks=ps3_rsxkit_mesh_render_callbacks();
+    result=ps3_rsxkit_backend_begin(b,clear_rgb);
+    if(result!=0)return result;
+    result=mesh_renderer_submit(bytes,byte_count,b->mesh_vertices,b->vertex_capacity,
+                                b->mesh_indices,b->vertex_capacity,&callbacks,b);
+    ps3_rsxkit_backend_end(b);
+    return result;
 }
