@@ -155,8 +155,8 @@ jobs:
 
       - name: Build material and lighting tests
         run: |
-          cc -std=c99 -O2 -Wall -Wextra -Werror \\
-            native/render/material.c \\
+          cc -std=c99 -O2 -Wall -Wextra -Werror \
+            native/render/material.c \
             native/render/tests/test_material.c \\
             -lm -o material_test
       - name: Run material and lighting tests
