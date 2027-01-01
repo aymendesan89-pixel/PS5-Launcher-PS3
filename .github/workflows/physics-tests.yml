@@ -94,3 +94,20 @@ jobs:
             -lm -o damage_test
       - name: Run vehicle damage tests
         run: ./damage_test
+
+      - name: Build unified game runtime tests
+        run: |
+          cc -std=c99 -O2 -Wall -Wextra -Werror \
+            native/physics/vehicle_physics.c \
+            native/input/game_input.c \
+            native/gameplay/vehicle_controller.c \
+            native/world/track.c \
+            native/collision/vehicle_collision.c \
+            native/damage/vehicle_damage.c \
+            native/camera/chase_camera.c \
+            native/gameplay/vehicle_world.c \
+            native/runtime/game_runtime.c \
+            native/runtime/tests/test_game_runtime.c \
+            -lm -o game_runtime_test
+      - name: Run unified game runtime tests
+        run: ./game_runtime_test
