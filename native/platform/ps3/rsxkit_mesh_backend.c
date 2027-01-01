@@ -22,14 +22,15 @@ int ps3_rsxkit_backend_init(Ps3RsxkitBackend *b,uint32_t w,uint32_t h,uint32_t t
     uint64_t bytes;
     if(!b||!w||!h||!triangles)return -1;
     memset(b,0,sizeof(*b));
+    if(rsxkit_init(NULL)!=RSXKIT_OK)return -2;
     bytes=(uint64_t)triangles*3u*VERTEX_BYTES;
     bytes=(bytes+ALIGNMENT-1u)&~((uint64_t)ALIGNMENT-1u);
-    if(bytes>0xFFFFFFFFu)return -2;
+    if(bytes>0xFFFFFFFFu){rsxkit_shutdown();return -3;}
     b->mapped_memory=memalign(ALIGNMENT,(size_t)bytes);
-    if(!b->mapped_memory)return -3;
+    if(!b->mapped_memory){rsxkit_shutdown();return -4;}
     b->memory_bytes=(uint32_t)bytes;
     if(rsxkit_map_main(b->mapped_memory,b->memory_bytes,&b->rsx_offset)!=RSXKIT_OK){
-        free(b->mapped_memory);memset(b,0,sizeof(*b));return -4;
+        free(b->mapped_memory);rsxkit_shutdown();memset(b,0,sizeof(*b));return -5;
     }
     b->width=w;b->height=h;b->max_triangles_per_frame=triangles;
     b->view_projection[0]=b->view_projection[5]=b->view_projection[10]=b->view_projection[15]=1.0f;
@@ -84,5 +85,5 @@ void ps3_rsxkit_backend_end(Ps3RsxkitBackend *b)
 void ps3_rsxkit_backend_shutdown(Ps3RsxkitBackend *b)
 {
     if(!b||!b->initialized)return;
-    rsxkit_finish();rsxkit_unmap_main(b->mapped_memory);free(b->mapped_memory);memset(b,0,sizeof(*b));
+    rsxkit_finish();rsxkit_unmap_main(b->mapped_memory);free(b->mapped_memory);rsxkit_shutdown();memset(b,0,sizeof(*b));
 }
