@@ -26,7 +26,6 @@ Compile the backend object with the repository Makefile:
 
     make -C native/platform/ps3 PSL1GHT=/path/to/psl1ght RSXKIT=/path/to/rsxkit
 
-This only compiles the backend object. A game entry point, full link, SELF,
-and PKG remain separate tasks. For a final executable, link librsxkit.a
+This compiles the backend plus the portable mesh renderer and SRM1 loader objects. A game entry point, full link, SELF, and PKG remain separate tasks. For a final executable, link librsxkit.a
 before -lrsx -lgcm_sys -lio -lsysutil -lrt -llv2 -lm.
 Pin the upstream rsxkit revision for reproducible release builds.
