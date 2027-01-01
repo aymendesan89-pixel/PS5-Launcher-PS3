@@ -71,3 +71,24 @@ jobs:
             -lm -o collision_test
       - name: Run vehicle collision tests
         run: ./collision_test
+
+      - name: Build integrated collision and damage tests
+        run: |
+          cc -std=c99 -O2 -Wall -Wextra -Werror \
+            native/physics/vehicle_physics.c \
+            native/world/track.c \
+            native/collision/vehicle_collision.c \
+            native/damage/vehicle_damage.c \
+            native/gameplay/vehicle_world.c \
+            native/gameplay/tests/test_vehicle_world_collision_damage.c \
+            -lm -o world_collision_damage_test
+      - name: Run integrated collision and damage tests
+        run: ./world_collision_damage_test
+      - name: Build vehicle damage tests
+        run: |
+          cc -std=c99 -O2 -Wall -Wextra -Werror \
+            native/damage/vehicle_damage.c \
+            native/damage/tests/test_vehicle_damage.c \
+            -lm -o damage_test
+      - name: Run vehicle damage tests
+        run: ./damage_test
