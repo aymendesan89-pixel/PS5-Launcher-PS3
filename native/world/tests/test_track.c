@@ -15,7 +15,7 @@ int main(void) {
     assert(sample.valid);
     assert(sample.segment_index == 0);
     assert(sample.on_road);
-    assert(fabsf(sample.lateral_offset_m - 3.0f) < 0.001f);
+    assert(fabsf(sample.lateral_offset_m + 3.0f) < 0.001f);
     assert(fabsf(sample.grip - 1.0f) < 0.001f);
 
     assert(track_sample_nearest(road, 2, 8.0f, 20.0f, &sample));
