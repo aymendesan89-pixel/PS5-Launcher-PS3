@@ -114,3 +114,12 @@ jobs:
 
       - name: Test GLB to SRM1 asset converter
         run: python3 -m unittest tools.test_glb_to_srm -v
+
+      - name: Build SRM1 native loader tests
+        run: |
+          cc -std=c99 -O2 -Wall -Wextra -Werror \
+            native/assets/srm1_loader.c \
+            native/assets/tests/test_srm1_loader.c \
+            -lm -o srm1_loader_test
+      - name: Run SRM1 native loader tests
+        run: ./srm1_loader_test
