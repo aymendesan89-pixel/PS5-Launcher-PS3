@@ -1,27 +1,30 @@
 # Sunset Racing — PS3 HEN port
 
-This repository is the starting point for porting the supplied **Sunset Racing** web prototype to a native PS3 homebrew application.
+This repository is the native-port workspace for the supplied **Sunset Racing** browser prototype.
 
-## Verified source package
+## Source project
 
-The supplied archive contains:
-- An Arabic HTML game using Three.js r128 and GLTFLoader from external CDNs.
-- Multiple GLB vehicle, track, environment, garage, and weather assets.
-- A web-based garage, vehicle colour selection, race HUD, weather and time settings.
+The supplied project is a browser game using Three.js and GLB assets. A browser project is not itself a PS3 application: its web renderer, JavaScript runtime, and asset-loading path cannot simply be copied into a PS3 package.
 
-The archive is a browser project, **not** a PS3 application. It does not contain a PS3 executable, PS3 SDK project, EBOOT, or PKG.
+## Implemented in this repository
 
-## Current status
+- [x] Portable vehicle-physics core in C, with fixed-step update and unit tests.
+- [x] Platform-neutral game-input and vehicle-controller layers.
+- [x] GitHub Actions workflow for the portable physics and input/controller tests.
+- [x] Initial PSL1GHT DualShock adapter source under `native/platform/ps3/`, using the documented `io/pad.h` API.
+- [x] Adapter mapping for left-stick steering, R2 throttle, L2 brake, Cross handbrake, Start pause, and Triangle camera.
 
-- [x] Inspect the supplied archive structure.
-- [x] Confirm the browser runtime and external JavaScript dependencies.
-- [ ] Port rendering, input, game loop, audio, and asset loading to a PS3 homebrew runtime.
-- [ ] Convert or load GLB assets in a PS3-compatible asset pipeline.
-- [ ] Build and test an ELF on PS3 hardware / emulator.
-- [ ] Package and verify a HEN-installable PKG.
+## Remaining before a playable PS3 build
 
-## Important
+- [ ] Compile the PSL1GHT adapter with an installed PS3DEV toolchain.
+- [ ] Add and test a native RSX renderer and an actual PS3 game-loop entry point.
+- [ ] Build the track, vehicle, collision, camera, audio, and save systems for the PS3 runtime.
+- [ ] Convert the supplied GLB assets into a PS3-compatible mesh/texture format and validate memory budgets.
+- [ ] Test an ELF/SELF on PS3 hardware or a compatible emulator.
+- [ ] Create and verify a HEN-installable PKG.
 
-No PKG is produced by this repository yet. A valid package requires a real native PS3 port and a working PS3 homebrew toolchain. The original web project must not be described as PS3-compatible merely because it is placed inside a PKG.
+## Build honesty
 
-See [PS3_PORT_PLAN.md](PS3_PORT_PLAN.md) for the implementation stages.
+The current CI success covers portable C tests only. The PS3-specific adapter is source-integrated but has **not** yet been compiled with PSL1GHT or tested on a physical DualShock 3. There is no PS3 ELF, SELF, or installable PKG yet.
+
+See [PS3_PORT_PLAN.md](PS3_PORT_PLAN.md) and [native/platform/ps3/README.md](native/platform/ps3/README.md).
