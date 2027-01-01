@@ -9,6 +9,7 @@ https://github.com/ricowp81/rsxkit
 - Begins/ends double-buffered RSX frames and clears colour/depth.
 - Transforms XYZ positions using a caller-supplied column-major view-projection matrix.
 - Expands indexed triangles into rsxkit's triangle stream and submits them with depth testing/writes and vertex colour.
+- Uses a per-frame vertex-buffer cursor so later mesh submissions do not overwrite vertices still referenced by earlier queued RSX draws.
 
 ## Limits
 - Untextured: SRM1 UVs and normals are not yet used by a material shader.
@@ -19,6 +20,11 @@ https://github.com/ricowp81/rsxkit
 
 ## Build
 Install matching PS3DEV/PSL1GHT and build upstream rsxkit v0.1 first.
-Compile this source with include paths for native/ and rsxkit/include, then
-link librsxkit.a before -lrsx -lgcm_sys -lio -lsysutil -lrt -llv2 -lm.
+Compile the backend object with the repository Makefile:
+
+    make -C native/platform/ps3 PSL1GHT=/path/to/psl1ght RSXKIT=/path/to/rsxkit
+
+This only compiles the backend object. A game entry point, full link, SELF,
+and PKG remain separate tasks. For a final executable, link librsxkit.a
+before -lrsx -lgcm_sys -lio -lsysutil -lrt -llv2 -lm.
 Pin the upstream rsxkit revision for reproducible release builds.
