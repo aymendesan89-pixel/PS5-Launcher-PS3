@@ -22,9 +22,14 @@ int main(void) {
     assert(state.paused);
     {
         float before = state.elapsed_seconds;
+        assert(game_runtime_step(&cfg,&state,&input,0,0,0,0,1.0f/60.0f,0,&frame));
+        assert(state.paused);
+        assert(state.elapsed_seconds == before);
         input.pause_pressed = 0;
         assert(game_runtime_step(&cfg,&state,&input,0,0,0,0,1.0f/60.0f,0,&frame));
-        assert(state.elapsed_seconds == before);
+        input.pause_pressed = 1;
+        assert(game_runtime_step(&cfg,&state,&input,0,0,0,0,1.0f/60.0f,0,&frame));
+        assert(!state.paused);
     }
     puts("game runtime integration: OK");
     return 0;
