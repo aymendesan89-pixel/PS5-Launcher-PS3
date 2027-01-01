@@ -28,10 +28,10 @@ static float trigger_value(unsigned int pressure, unsigned int digital) {
 }
 
 int ps3_pad_init(Ps3Pad *pad, unsigned int port) {
-    if (!pad || port >= MAX_PAD_NUM) return -1;
+    if (!pad || port >= MAX_PORT_NUM) return -1;
 
     memset(pad, 0, sizeof(*pad));
-    if (ioPadInit(MAX_PAD_NUM) != 0) return -2;
+    if (ioPadInit(MAX_PORT_NUM) != 0) return -2;
 
     pad->port = port;
     pad->initialized = 1;
