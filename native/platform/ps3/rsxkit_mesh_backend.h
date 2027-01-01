@@ -4,7 +4,7 @@
 typedef struct {
     void *mapped_memory;
     uint32_t rsx_offset, memory_bytes, max_triangles_per_frame;
-    uint32_t width, height;
+    uint32_t width, height, vertex_cursor;
     float view_projection[16];
     int initialized;
 } Ps3RsxkitBackend;
