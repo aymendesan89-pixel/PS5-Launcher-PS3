@@ -1,22 +1,22 @@
-name: Native physics tests
+name: Native core tests
 
 on:
   push:
     paths:
-      - "native/physics/**"
+      - "native/**"
       - ".github/workflows/physics-tests.yml"
   pull_request:
     paths:
-      - "native/physics/**"
+      - "native/**"
       - ".github/workflows/physics-tests.yml"
   workflow_dispatch:
 
 jobs:
-  physics:
+  native-core:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Build portable physics tests
+      - name: Build physics tests
         run: |
           cc -std=c99 -O2 -Wall -Wextra -Werror \
             native/physics/vehicle_physics.c \
@@ -24,3 +24,12 @@ jobs:
             -lm -o physics_test
       - name: Run physics tests
         run: ./physics_test
+      - name: Build input/controller tests
+        run: |
+          cc -std=c99 -O2 -Wall -Wextra -Werror \
+            native/input/game_input.c \
+            native/gameplay/vehicle_controller.c \
+            native/input/tests/test_game_input.c \
+            -lm -o input_test
+      - name: Run input/controller tests
+        run: ./input_test
