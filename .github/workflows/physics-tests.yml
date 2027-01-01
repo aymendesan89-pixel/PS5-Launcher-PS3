@@ -33,3 +33,12 @@ jobs:
             -lm -o input_test
       - name: Run input/controller tests
         run: ./input_test
+
+      - name: Build track sampling tests
+        run: |
+          cc -std=c99 -O2 -Wall -Wextra -Werror \
+            native/world/track.c \
+            native/world/tests/test_track.c \
+            -lm -o track_test
+      - name: Run track sampling tests
+        run: ./track_test
