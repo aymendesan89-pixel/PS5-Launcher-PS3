@@ -48,6 +48,8 @@ jobs:
           cc -std=c99 -O2 -Wall -Wextra -Werror \
             native/physics/vehicle_physics.c \
             native/world/track.c \
+            native/collision/vehicle_collision.c \
+            native/damage/vehicle_damage.c \
             native/gameplay/vehicle_world.c \
             native/gameplay/tests/test_vehicle_world.c \
             -lm -o vehicle_world_test
