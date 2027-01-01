@@ -7,6 +7,8 @@ typedef struct {
     uint32_t rsx_offset, memory_bytes, max_triangles_per_frame;
     uint32_t width, height, vertex_cursor, vertex_capacity;
     float *position_scratch;
+    RenderMeshVertex *mesh_vertices;
+    uint32_t *mesh_indices;
     float view_projection[16];
     int initialized;
 } Ps3RsxkitBackend;
@@ -17,4 +19,8 @@ int ps3_rsxkit_backend_draw_indexed(Ps3RsxkitBackend *backend, const float *posi
 void ps3_rsxkit_backend_end(Ps3RsxkitBackend *backend);
 void ps3_rsxkit_backend_shutdown(Ps3RsxkitBackend *backend);
 MeshRenderBackend ps3_rsxkit_mesh_render_callbacks(void);
+int ps3_rsxkit_backend_submit_srm1(Ps3RsxkitBackend *backend,
+                                    const void *srm1_bytes,
+                                    uint32_t byte_count,
+                                    uint32_t clear_rgb);
 #endif
