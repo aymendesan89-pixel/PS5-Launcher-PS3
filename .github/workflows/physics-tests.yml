@@ -53,3 +53,12 @@ jobs:
             -lm -o vehicle_world_test
       - name: Run vehicle/world integration tests
         run: ./vehicle_world_test
+
+      - name: Build chase camera tests
+        run: |
+          cc -std=c99 -O2 -Wall -Wextra -Werror \
+            native/camera/chase_camera.c \
+            native/camera/tests/test_chase_camera.c \
+            -lm -o camera_test
+      - name: Run chase camera tests
+        run: ./camera_test
